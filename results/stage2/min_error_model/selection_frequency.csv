@@ -1,0 +1,17 @@
+situation,predictor,n_rounds,n_outer_rounds,share
+2_new_station,a_map,7,50,0.14
+2_new_station,b_nearby,7,50,0.14
+2_new_station,c_traffic,5,50,0.1
+2_new_station,d_road,10,50,0.2
+2_new_station,e_bus,31,50,0.62
+2_new_station,f_taxi,15,50,0.3
+2_new_station,g_sitedist,2,50,0.04
+2_new_station,h_footfall,38,50,0.76
+1_other_years,a_map,200,200,1
+1_other_years,b_nearby,0,200,0
+1_other_years,c_traffic,165,200,0.825
+1_other_years,d_road,183,200,0.915
+1_other_years,e_bus,0,200,0
+1_other_years,f_taxi,0,200,0
+1_other_years,g_sitedist,0,200,0
+1_other_years,h_footfall,16,200,0.08

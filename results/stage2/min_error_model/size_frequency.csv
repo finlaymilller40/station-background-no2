@@ -1,0 +1,7 @@
+situation,size,n_rounds,share
+1_other_years,1,17,0.085
+1_other_years,2,2,0.01
+1_other_years,3,181,0.905
+2_new_station,1,6,0.12
+2_new_station,2,23,0.46
+2_new_station,3,21,0.42

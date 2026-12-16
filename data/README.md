@@ -9,6 +9,7 @@ Files in `data/raw/` are never edited.
 |---|---|---|
 | `raw/rssb/AQMN-2022-2023-Annual-Report.pdf` | **Not in git** (see `raw/rssb/README.md`). RSSB Air Quality Monitoring Network annual report 2022–2023. Table 10 (Appendix D), PDF pages 53–86 | `R/01` |
 | `raw/rssb/AQMN-2024-2025-Annual-Report.pdf` | **Not in git**. RSSB AQMN annual report 2024–2025. Table C1 (Appendix C), PDF pages 78–102 | `R/01` |
+| `raw/rssb/bias_adjustment_factors.csv` | Committed. Bias-adjustment intercept (µg/m³) and slope factor for each year, transcribed by hand from the RSSB reports (2024–2025 report PDF pages 76–77; 2022 and 2023 also 2022–2023 report PDF page 51), with source page; slopes as printed. Columns: `year`, `intercept_ugm3`, `slope_factor` (none stated for 2022), `source_report`, `pdf_page`, `printed_page`, `note` | `R/22` |
 | `raw/rssb/README.md` | Titles, dates, source and SHA-256 of the two reports, and how to place them for `R/01` | — |
 
 | File | Source | Used by |

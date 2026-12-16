@@ -1,0 +1,5 @@
+station_code,station_name,year,model_years,official_estimate,station_years_estimate,year_adjustment,year_shift_estimate,instation_no2_mean,rail_contribution_official,rail_contribution_year_shift,interval
+EUS,London Euston,2024,"2022, 2023, 2025",17.933333333333334,17.933333333333334,-0.4898053252026462,17.443528008130688,NA,NA,NA,none: the year-shift method has no prediction interval
+GLQ,Glasgow Queen Street,2024,"2023, 2025",21.049999999999997,21.049999999999997,-0.19645524934575698,20.85354475065424,58.825,37.775000000000006,37.971455249345766,none: the year-shift method has no prediction interval
+LIV,Liverpool Lime Street,2025,"2022, 2023, 2024",27.666666666666668,27.666666666666668,-1.4777795780491276,26.18888708861754,NA,NA,NA,none: the year-shift method has no prediction interval
+NOT,Nottingham,2025,"2022, 2023, 2024",26.5,26.5,-1.4777795780491276,25.022220421950873,NA,NA,NA,none: the year-shift method has no prediction interval

@@ -32,4 +32,6 @@ shasum -a 256 data/raw/rssb/*.pdf
 RSSB may replace the files; if a checksum differs, the report has changed and `R/01` may
 extract different values.
 
+`bias_adjustment_factors.csv` (committed) holds the bias-adjustment intercepts and slope factors printed in the reports, transcribed by hand with page numbers (DECISIONS.md D97).
+
 The extracted table `data/processed/aqmn_tubes.csv` is committed, so every step after `R/01`–`R/02` runs without the PDFs.

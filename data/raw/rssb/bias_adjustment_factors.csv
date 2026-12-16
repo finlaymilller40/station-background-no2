@@ -1,0 +1,5 @@
+year,intercept_ugm3,slope_factor,source_report,pdf_page,printed_page,note
+2022,1.777,NA,AQMN 2024-2025,76,71,"Report states an intercept correction only (no slope); also AQMN 2022-2023 PDF page 51"
+2023,2.355,0.990,AQMN 2024-2025,76,71,"Also AQMN 2022-2023 PDF page 51"
+2024,1.064,0.503,AQMN 2024-2025,77,72,"As printed"
+2025,1.134,1.407,AQMN 2024-2025,77,72,"As printed"

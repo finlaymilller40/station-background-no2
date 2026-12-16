@@ -68,6 +68,58 @@ Result: overall MAE 8.81 (7.64–10.00) against 5.20 for the average station (di
 most long-running stations are below 20 million and the nearby-sites average is about 9 µg/m³
 too low there.
 
+### `year_shift/` (D94, added after seeing the main results)
+Made by `R/19_stage2_year_shift.R`. Method A adds a year effect to the winner:
+situation 1, the station's other years + (effect of the hidden year − mean effect of those
+years); situation 2, the average station + (effect of the hidden year − mean effect over the
+training rows). Year effects come from `lm(bg_no2 ~ factor(station_code) + factor(year))` on
+each outer round's training rows. Same outer rounds (rebuilt with the R/14 seeds), hidden
+rows, repeats and bootstrap as the main run; the script stops unless the winners' scores
+equal `scores.csv`. Not part of the winner rule (D75); winners and gap fill unchanged.
+
+| File | One row per | Contents |
+|---|---|---|
+| `predictions.csv.gz` | repeat × situation × hidden row | `year_shift` and `winner` estimates, `bg_no2`, `round`, `hidden_year`, `bg_annualised`. |
+| `scores.csv` | situation × rows subset × method × metric | Winner and `year_shift`: estimate and 95% station-bootstrap interval; `rows` = `all` or `year_2022`–`year_2025`. |
+| `difference.csv` | situation × rows subset × metric | `year_shift` minus winner, paired bootstrap. |
+| `year_effects.csv` | repeat × situation × round × year | Year effect relative to 2022 (µg/m³). |
+| `year_effects_summary.csv` | situation × year | Mean, min and max over rounds; `mean_effect_centred` = mean effect minus the mean of the four years. |
+
+Result: situation 1 MAE 1.88 (1.58–2.19) against 2.03, difference −0.15 (−0.29 to −0.01);
+situation 2 MAE 5.21 against 5.20, difference +0.01 (−0.04 to 0.07). Year effects relative to
+2022: 2023 +0.06, 2024 −1.08, 2025 −1.82 µg/m³.
+
+### `min_error_model/` (D95, added after seeing the main results)
+Made by `R/20_stage2_min_error_model.R`. Sensitivity check: in every outer round the model
+with the lowest inner MAE on the saved forward path (`best_size` in `selections.csv`, at most
+3 predictors) replaces the one-SE choice; it is fitted on the outer training rows and predicts
+the hidden rows. Same rounds, rows, repeats and bootstrap as the main run; the script stops
+unless refitting the one-SE choice reproduces the saved `model` predictions and the winners'
+and one-SE model's scores equal `scores.csv`. Not part of the winner rule (D75).
+
+| File | One row per | Contents |
+|---|---|---|
+| `predictions.csv.gz` | repeat × situation × hidden row | `min_error` (with `min_error_vars`), `model` (one-SE, as saved) and `winner` estimates, `bg_no2`, `round`, `hidden_year`, `bg_annualised`. |
+| `scores.csv` | situation × method × metric | `min_error`, `model` and the winner: estimate and 95% station-bootstrap interval. |
+| `difference.csv` | situation × comparison × metric | `min_error` minus the winner and minus `model`, paired bootstrap. |
+| `selection_frequency.csv` | situation × predictor | Outer rounds whose lowest-error model includes the predictor, and share. |
+| `size_frequency.csv` | situation × size | Outer rounds by number of predictors in the lowest-error model. |
+
+Result: situation 1 MAE 1.87 (1.58–2.18) against 2.03 for the winner, difference −0.15
+(−0.23 to −0.07); situation 2 MAE 5.26 against 5.20, difference +0.06 (−0.48 to 0.59).
+
+### `year_trend/` (D97, added after seeing the main results)
+Made by `R/22_stage2_year_trend.R`. Descriptive tables for the technical note; no method is
+fitted or scored. Areas from the ORR region (London / outside London).
+
+| File | One row per | Contents |
+|---|---|---|
+| `trend_by_area.csv` | area × year | Mean tube, map and nearby sites at stations with a usable tube in all 4 years (nearby: stations with a value in all 4 years), with station counts. |
+| `trend_slopes.csv` | area | Straight-line slope of those yearly means (µg/m³ a year). |
+| `change_correlations.csv` | input | Consecutive usable years at each station: correlation (95% CI) of the tube's change with the change in nearby sites, map, footfall (log) and traffic (log, roads present both years); pairs, stations, median absolute change. |
+| `year_effects_inputs.csv` | year | Year effects relative to 2022 (station and year fixed effects, 284 model rows) for the tube, nearby sites and map, with the bias-adjustment intercept and slope printed in the RSSB reports (`data/raw/rssb/bias_adjustment_factors.csv`). |
+| `situation1_by_area.csv` | area × method | Situation 1 rows, stations, bias and MAE for the winner, the year shift (D94) and the lowest-error model (D95), all repeats pooled. |
+
 ## Headline results (full run, 2026-12-15)
 
 MAE in µg/m³ with 95% interval; bias; share within ±5; correlation.

@@ -74,6 +74,11 @@ README). Applied to the 24 gap cases (D40, D90): DONE, R/18, results/gap_fill/.
 Earlier design (D33-D54, superseded): results removed 2026-12-16; in git history (commit 74fc1fc and earlier).
 Added after seeing the results (D89, situation 2 only, outside the winner rule):
 "nearby sites unless busy" (R/17, results/stage2/combined_method/).
+Also added after the results (D94, both situations, outside the winner rule): a year-shift
+adjustment (R/19, results/stage2/year_shift/); D95, the lowest-error model instead of the
+one-SE rule (R/20, results/stage2/min_error_model/); D96, year-shifted comparison for the 4
+situation 1 gaps (R/21, results/gap_fill/); D97, descriptive year-trend tables (R/22,
+results/stage2/year_trend/).
 
 Question (D55, D70): when a station's background tube is missing, or has less than
 3 months of data in a year (so RSSB cannot annualise it), the year is left empty. How well can that year
