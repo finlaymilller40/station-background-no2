@@ -1,0 +1,13 @@
+situation,candidates,singular,term,estimate,std_error,centre,scale
+1,all_candidates,FALSE,(Intercept),21.121989877587936,0.6825492184798156,NA,NA
+1,all_candidates,FALSE,sd_station_intercept,6.63228574999956,NA,NA,NA
+1,all_candidates,FALSE,sd_residual,2.4455312044557944,NA,NA,NA
+1,without_b_g,FALSE,(Intercept),21.121989877587936,0.6825492184798156,NA,NA
+1,without_b_g,FALSE,sd_station_intercept,6.63228574999956,NA,NA,NA
+1,without_b_g,FALSE,sd_residual,2.4455312044557944,NA,NA,NA
+2,all_candidates,FALSE,(Intercept),21.121989877587936,0.6825492184798156,NA,NA
+2,all_candidates,FALSE,sd_station_intercept,6.63228574999956,NA,NA,NA
+2,all_candidates,FALSE,sd_residual,2.4455312044557944,NA,NA,NA
+2,without_b_g,FALSE,(Intercept),21.121989877587936,0.6825492184798156,NA,NA
+2,without_b_g,FALSE,sd_station_intercept,6.63228574999956,NA,NA,NA
+2,without_b_g,FALSE,sd_residual,2.4455312044557944,NA,NA,NA

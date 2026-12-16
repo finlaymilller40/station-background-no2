@@ -1,0 +1,3 @@
+situation,method,metric,estimate,ci_low,ci_high,n_rows,n_stations,mae_rise,rise_ci_low,rise_ci_high
+2_new_station,all,mae,5.127151863302308,4.223370227561198,6.130473242549442,284,101,NA,NA,NA
+1_other_years,all,mae,2.0196885291858298,1.7105898489374292,2.3357515924769863,248,65,NA,NA,NA

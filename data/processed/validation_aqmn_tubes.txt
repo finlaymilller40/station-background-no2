@@ -1,0 +1,129 @@
+Validation of data/processed/aqmn_tubes.csv
+Rows: 1758 
+
+== 1. Counts per year ==
+ year stations tubes tubes_excl_lowcapture stated_stations stated_tubes stated_tubes_in_stats stations_ok tubes_ok stats_n_ok
+ 2022      105   516                   516             105          516                    NA        TRUE     TRUE       TRUE
+ 2023       71   405                   405              71          405                    NA        TRUE     TRUE       TRUE
+ 2024       72   418                   410              73          418                   410       FALSE     TRUE       TRUE
+ 2025       72   419                   407              73          418                   407       FALSE    FALSE       TRUE
+
+Stations in the 2024-25 table, by year (tubes with a printed value):
+  only in 2024:  
+  only in 2025:  
+  distinct across both years: 72 
+  tubes only in 2024: LIV1, STA2, WAT3 
+  tubes only in 2025: LDS10, LDS11, LDS12, MCV8 
+  distinct tubes across both years: 422 
+
+== 2. Summary statistics vs published (differences shown; 0 = match to 1 d.p.) ==
+Published values: 2022-23 report Table 5; 2024-25 report Table 5 / Table 14.
+2024-25 text says tubes with <25% capture are excluded from the statistics.
+
+-- All tube-years, quartiles type 7 (Excel QUARTILE.INC) --
+ year   n diff_min diff_lq diff_median diff_mean diff_uq diff_max
+ 2022 516      0.0       0         0.0       0.0     0.0        0
+ 2023 405      0.0       0         0.0       0.0    -0.1        0
+ 2024 418      0.0       0         0.0       0.2     0.3        0
+ 2025 419    -10.3       0         0.2       0.0     0.2        0
+
+-- Excluding <25% capture (flag c), quartiles type 7 --
+ year   n diff_min diff_lq diff_median diff_mean diff_uq diff_max
+ 2022 516        0       0           0         0     0.0        0
+ 2023 405        0       0           0         0    -0.1        0
+ 2024 410        0       0           0         0     0.1        0
+ 2025 407        0       0           0         0     0.0        0
+
+-- Excluding <25% capture (flag c), quartiles type 6 (Excel QUARTILE.EXC) --
+ year   n diff_min diff_lq diff_median diff_mean diff_uq diff_max
+ 2022 516        0       0           0         0     0.1        0
+ 2023 405        0       0           0         0     0.0        0
+ 2024 410        0       0           0         0     0.2        0
+ 2025 407        0       0           0         0     0.0        0
+
+== 3. rail_contribution vs (tube - station background) ==
+Station-years with more than one background tube: 0 
+Corrections applied (flag_corrected):
+ tube_id year rail_contribution_printed rail_contribution
+    WAT1 2023                       3.8              18.5
+    WAT2 2023                      18.5               3.8
+                                                                                                                                                                                                       correction_note
+ Rail contribution printed swapped with WAT2 (2022-23 Table 10, p.72); tube 36.4 - background WAT6 17.9 = 18.5. Assumes the rail contributions, not the annual means, were swapped; the PDF alone cannot confirm which
+  Rail contribution printed swapped with WAT1 (2022-23 Table 10, p.72); tube 21.7 - background WAT6 17.9 = 3.8. Assumes the rail contributions, not the annual means, were swapped; the PDF alone cannot confirm which
+Printed values compared with recomputed values (before correction): 2 mismatches
+Reported rail contributions (after correction): 1362 
+  with no background value at the station that year: 0 
+  |diff| <= 0.05: 1280 
+  0.05 < |diff| <= 0.15 (rounding): 82 
+  |diff| > 0.15 (mismatch): 0 
+
+Why rail contribution is blank, by year:
+       rail_contribution_status 2022 2023 2024 2025
+                background_tube   96   68   68   67
+ no_background_value_at_station   37   15   12    7
+                       reported  383  322  330  327
+    no_suitable_background_flag    0    0    8   18
+
+== Other checks ==
+is_background (bold) vs description text disagreements: 0 
+Station-years with a background tube flagged <25% capture:
+ tube_id year annual_mean_no2 source_page
+    EUS1 2024            25.9          88
+    GLQ5 2024            26.6          85
+    NOT1 2025            19.9          95
+
+Values outside the range of the rest of their station-year (|z| > 3 within station):
+(shown: values less than a quarter of their station-year median)
+ tube_id year location_description annual_mean_no2    med flags_raw_mean source_page
+    BHM6 2023           Background            26.6 120.55           <NA>          55
+    BHM7 2023             Roadside            27.9 120.55           <NA>          55
+    PNZ4 2023           Platform 4            19.3  98.05              A          76
+    PNZ4 2024           Platform 4            19.6  87.40           <NA>          96
+    NOT2 2025            Concourse             1.2  45.20              c          95
+
+== 4. 20 random rows for spot-checking (seed 20261213) ==
+  source_report source_page tube_id                    station_name                                       location_description
+ AQMN 2022-2023          53    AYL2                       Aylesbury                              Footbridge over Platforms 2/3
+ AQMN 2022-2023          55    BMO4          Birmingham Moor Street                                Platform 2/3 - waiting room
+ AQMN 2022-2023          61    DBY1                           Derby                                                 Background
+ AQMN 2022-2023          61    DID3                  Didcot Parkway                            Platform 1 - partially enclosed
+ AQMN 2022-2023          66    KET2                       Kettering                                                  Concourse
+ AQMN 2022-2023          67    LDS3                           Leeds                                    Platform 11b - enclosed
+ AQMN 2022-2023          67    LMS6                  Leamington Spa                                     Platform 3/4 - exposed
+ AQMN 2022-2023          69    KGX5             London King’s Cross                                       Platform 1 - exposed
+ AQMN 2022-2023          71    STP3 London St Pancras International                                    Platform 3/4 - enclosed
+ AQMN 2022-2023          73    MAN2           Manchester Piccadilly                                                  Concourse
+ AQMN 2022-2023          78    SHF2                       Sheffield                                                  Taxi rank
+ AQMN 2022-2023          78    SHF4                       Sheffield                           Platform 5b - partially enclosed
+ AQMN 2022-2023          81    SUN8                      Sunderland Platform 1 (triplicate co-location with reference monitor)
+ AQMN 2022-2023          82    UCK3                        Uckfield                                  Roadside/station car park
+ AQMN 2024-2025          78    BAN5                         Banbury                                                  Concourse
+ AQMN 2024-2025          93    WAT7                 London Waterloo                                              Platform 9/10
+ AQMN 2024-2025          99    SOU4             Southampton Central                                                  Concourse
+ AQMN 2024-2025          99    SOU6             Southampton Central                                     Platform 2/3 - exposed
+ AQMN 2024-2025         100    SUN1                      Sunderland                                                  Concourse
+ AQMN 2024-2025         100    SUN8                      Sunderland                      Co-located with reference monitor (3)
+ is_background year annual_mean_no2 rail_contribution flags_raw_mean flags_raw_rail
+         FALSE 2023            95.6              72.1           <NA>           <NA>
+         FALSE 2023            56.2              12.2           <NA>           <NA>
+          TRUE 2023            23.9                NA           <NA>           <NA>
+         FALSE 2022            15.1              -0.1           <NA>           <NA>
+         FALSE 2022            27.7                NA           <NA>           <NA>
+         FALSE 2023            53.4              32.7           <NA>           <NA>
+         FALSE 2023            28.4              11.3           <NA>           <NA>
+         FALSE 2022            38.1               0.5           <NA>           <NA>
+         FALSE 2022            85.4              49.6              A           <NA>
+         FALSE 2022            47.0              13.4           <NA>           <NA>
+         FALSE 2023            55.8              26.8           <NA>           <NA>
+         FALSE 2023            51.4              22.4           <NA>           <NA>
+         FALSE 2023            88.2                NA              A           <NA>
+         FALSE 2022            11.8               4.2           <NA>           <NA>
+         FALSE 2025            26.6               9.1              b           <NA>
+         FALSE 2024            37.1              17.2           <NA>           <NA>
+         FALSE 2025            30.8               9.6           <NA>           <NA>
+         FALSE 2024            28.5               6.9           <NA>           <NA>
+         FALSE 2024            68.7                NA           <NA>              d
+         FALSE 2024            92.6                NA           <NA>              d
+
+Note: source_page is the PDF page number. The number printed at the foot of the page is
+ 4 lower in the 2022-23 report and 5 lower in the 2024-25 report.

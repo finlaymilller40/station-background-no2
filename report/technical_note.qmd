@@ -1,0 +1,274 @@
+---
+title: "Estimating a missing station background NO~2~ tube in the RSSB Air Quality Monitoring Network"
+subtitle: "Technical note"
+author: "Finlay Miller"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  typst:
+    papersize: a4
+    fontsize: 11pt
+    margin:
+      x: 20mm
+      y: 18mm
+    section-numbering: "1."
+    fig-format: pdf
+    tbl-cap-location: top
+knitr:
+  opts_chunk:
+    dev: quartz_pdf
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+source("figures.R")   # Figure 1, shared with the README PNG
+# Every number in this note is read from results/ or data/processed/ (DECISIONS.md D93).
+suppressPackageStartupMessages({
+  library(dplyr); library(readr); library(tidyr); library(ggplot2)
+})
+root <- ".."
+rd <- function(f) read_csv(file.path(root, f), show_col_types = FALSE, guess_max = 1e4)
+
+f1  <- function(x) formatC(ifelse(abs(x) < 0.05, 0, x), format = "f", digits = 1)
+f2  <- function(x) formatC(ifelse(abs(x) < 0.005, 0, x), format = "f", digits = 2)
+pct <- function(x) paste0(round(100 * x), "%")
+n0  <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+rng <- function(lo, hi) paste0(f1(lo), "–", f1(hi))
+mn  <- function(x) sub("^-", "−", x)          # typographic minus
+
+sy      <- rd("data/processed/station_year.csv")
+tubes   <- rd("data/processed/aqmn_tubes.csv")
+stations <- rd("data/processed/stations.csv")
+scores  <- rd("results/stage2/scores.csv")
+winner  <- rd("results/stage2/winner.csv")
+diffs   <- rd("results/stage2/differences.csv")
+run     <- rd("results/stage2/run_info.csv")
+cover   <- rd("results/stage2/pi_coverage.csv")
+rail    <- rd("results/stage2/rail_contribution.csv")
+selfreq <- rd("results/stage2/selection_frequency.csv")
+fpath   <- rd("results/stage2/final_model_path.csv")
+pred    <- rd("results/stage2/predictions.csv.gz")
+cm_sc   <- rd("results/stage2/combined_method/scores.csv")
+cm_df   <- rd("results/stage2/combined_method/difference.csv")
+cm_cut  <- rd("results/stage2/combined_method/cutoff_counts.csv")
+cm_sens <- rd("results/stage2/combined_method/sensitivity.csv")
+gap     <- rd("results/gap_fill/gap_fill.csv")
+
+# N_BOOT is a design setting in R/16, not a result; read from the script so it is not typed here
+n_boot <- as.integer(sub(".*else ([0-9]+).*", "\\1",
+  grep("^N_BOOT", readLines(file.path(root, "R/16_stage2_results.R")), value = TRUE)))
+
+main <- filter(run, variant == "main")
+S1 <- "1_other_years"; S2 <- "2_new_station"
+sc <- function(sit, meth, met, what = "estimate", rows = "all")
+  scores |> filter(situation == sit, variant == "main", rows == !!rows, method == meth,
+                   metric == met) |> pull(!!what)
+win <- winner |> filter(is_winner) |> select(situation, winner)
+w1 <- win$winner[win$situation == S1]; w2 <- win$winner[win$situation == S2]
+nrow_sit <- function(sit) sc(sit, "avg_station", "mae", "n_rows")
+nst_sit  <- function(sit) sc(sit, "avg_station", "mae", "n_stations")
+
+model_rows <- sy |> filter(bg_status == "usable", n_within_rules >= 2)
+yrs <- range(model_rows$year)
+usable_years <- count(model_rows, station_code, name = "usable_years")
+
+LAB <- c(avg_station = "1 Average station", station_years = "2 Station's other years",
+         nearby_sites = "3 Nearby sites", defra_map = "4 Defra map",
+         adjusted_map = "5 Adjusted map", model = "6 Mixed-effects model")
+
+# Bias of nearby sites and the map, both situations
+ext_bias <- scores |> filter(variant == "main", rows == "all", metric == "bias",
+                             method %in% c("nearby_sites", "defra_map")) |> pull(estimate)
+
+# Rail contribution (check iv)
+rl <- function(sit, meth, col) rail |> filter(situation == sit, method == meth) |> pull(!!col)
+
+# Gap cases
+g1 <- filter(gap, situation == 1); g2 <- filter(gap, situation == 2)
+```
+
+# Summary
+
+The question is how well a station's background NO~2~ tube can be estimated when it is missing, or has too little data to be annualised, so that no rail contribution can be published for that year. Six methods were tested on `r nrow(model_rows)` station-years with a usable background tube, by hiding tubes and scoring each method's estimate against them.
+
+- **Station with other usable years (situation 1).** The mean of the station's other years gave a mean absolute error (MAE) of `r f1(sc(S1, w1, "mae"))` µg/m³ (95% range `r rng(sc(S1, w1, "mae", "ci_low"), sc(S1, w1, "mae", "ci_high"))`), with `r pct(sc(S1, w1, "within_5"))` of estimates within ±5 µg/m³. No more complex method did clearly better.
+- **Station with no usable years (situation 2).** No method beat the mean of all stations (MAE `r f1(sc(S2, w2, "mae"))` µg/m³, 95% range `r rng(sc(S2, w2, "mae", "ci_low"), sc(S2, w2, "mae", "ci_high"))`). Used in place of the tube, it would change in-station rail contributions by a median of `r f1(rl(S2, w2, "median_abs_change_ugm3"))` µg/m³, against a median published rail contribution of `r f1(rl(S2, w2, "median_abs_published_rc_ugm3"))` µg/m³, and would flip the sign for `r pct(rl(S2, w2, "share_sign_changes"))` of tubes.
+- **External sources.** The nearby monitoring sites and the Defra background map both read lower than the station background tubes, by `r f1(-max(ext_bias))` to `r f1(-min(ext_bias))` µg/m³ on average.
+
+# The problem
+
+The rail contribution at an in-station tube is that tube minus the station's background tube. Where the background tube is absent, or has less than three months of data in a year and so is not annualised, no rail contribution can be calculated for that station-year. In the reports for `r min(sy$year)`–`r max(sy$year)` this applies to `r nrow(gap)` station-years at `r n_distinct(gap$station_code)` stations.
+
+These gaps fall into two situations. In `r nrow(g1)` cases (situation 1) the station has other years with a usable background tube, so its own history is available. In the other `r nrow(g2)` (situation 2) the station has no usable background year at all, so any estimate has to come from elsewhere. Of these, `r sum(g2$only_2022)` are at stations monitored only in `r min(sy$year)`.
+
+# Data
+
+The analysis uses `r nrow(model_rows)` station-years at `r n_distinct(model_rows$station_code)` stations, `r yrs[1]`–`r yrs[2]`, with a usable background tube (full-year or annualised) and at least two qualifying nearby monitoring sites. Sources, each frozen with checksums:
+
+- **Tube data:** RSSB AQMN annual reports for `r min(sy$year)`–`r max(sy$year)`, all `r n0(nrow(tubes))` tube-years at `r nrow(stations)` stations.
+- **Nearby sites:** AURN, the Scottish network and Air Quality England, via openair (Carslaw & Ropkins 2012): urban background, suburban and rural sites with at least 85% capture, nearest `r max(sy$n_within_rules)` within 80 km.
+- **Defra maps:** LAQM background maps (2021 base) for the station's 1 km square; PCM as a check.
+- **Local covariates within 300 m:** traffic load (DfT counts on OS Open Roads), bus stops (NaPTAN), taxi ranks (OpenStreetMap) and distance to the nearest major road.
+- **Footfall:** ORR estimates of station usage (entries and exits).
+
+# Method
+
+Six methods, from simplest to most complex:
+
+1. **Average station:** the mean background tube of all stations in the training data.
+2. **Station's other years:** the mean of the same station's other usable years (situation 1 only).
+3. **Nearby sites:** the mean of the nearest qualifying monitoring sites, as in LAQM TG22 (Defra 2025, para. 7.65 and Box 7-9).
+4. **Defra map:** the LAQM background map value for the station's square (Defra 2025, para. 7.73).
+5. **Adjusted map:** the map value scaled by the ratio of mean tube to mean map in the training data (Marner 2016).
+6. **Mixed-effects model:** a linear model with a random intercept per station, fitted with lme4 (Bates et al. 2015), using up to `r main$max_predictors` predictors (a cap set by sample size; Riley et al. 2019) chosen from `r n_distinct(selfreq$candidate[!grepl("^size_", selfreq$candidate)])` candidates (the map, nearby sites, traffic, road distance, buses, taxis, distance to the nearby sites and footfall).
+
+**Testing.** Stations were split into `r main$n_outer_groups` groups. Each group in turn was hidden, the methods were built on the rest, and their estimates were compared with the hidden tubes. In situation 1 one year was hidden at a time, leaving the station's other years in training; in situation 2 all of a station's years were hidden. The model's predictors were chosen inside the training data only, by forward selection scored on a further split into `r main$n_inner_groups` station groups, taking the smallest model within one standard error of the best (one-SE rule; Hastie et al. 2009). The whole process was repeated `r main$n_repeats` times with different random groupings.
+
+**Scores.** Bias (mean of estimate minus tube), MAE, the share within ±5 µg/m³ and the correlation with the tube. 95% ranges come from `r n0(n_boot)` bootstrap resamples of stations, so that a station's several years move together.
+
+**Winner rule (fixed before the results were seen).** Take the method with the lowest MAE, then choose the simplest method whose MAE is not clearly worse, meaning the 95% range of the difference does not lie entirely above zero.
+
+# Results
+
+```{r tables}
+tab <- function(sit) {
+  scores |> filter(situation == sit, variant == "main", rows == "all") |>
+    select(method, metric, estimate, ci_low, ci_high) |>
+    pivot_wider(names_from = metric, values_from = c(estimate, ci_low, ci_high)) |>
+    mutate(ord = match(method, names(LAB))) |> arrange(ord) |>
+    transmute(Method = paste0(LAB[method], ifelse(method == win$winner[win$situation == sit], " (winner)", "")),
+              Bias = mn(f1(estimate_bias)),
+              `MAE (95% range)` = paste0(f1(estimate_mae), " (", rng(ci_low_mae, ci_high_mae), ")"),
+              `Within ±5` = pct(estimate_within_5),
+              Correlation = ifelse(is.na(estimate_correlation), "–", f2(estimate_correlation)))
+}
+k <- function(sit) knitr::kable(tab(sit), align = "lrrrr")
+```
+
+```{r}
+#| label: tbl-s1
+#| tbl-cap: !expr 'paste0("Situation 1: one year hidden at stations with other usable years (", nrow_sit(S1), " station-years, ", nst_sit(S1), " stations). µg/m³; a negative bias means the estimate is too low.")'
+k(S1)
+```
+
+```{r}
+#| label: tbl-s2
+#| tbl-cap: !expr 'paste0("Situation 2: all years hidden (", nrow_sit(S2), " station-years, ", nst_sit(S2), " stations). Correlation is not defined for the average station, which gives one value for all.")'
+k(S2)
+```
+
+```{r fig1, fig.width = 6.6, fig.height = 2.1, fig.cap = "MAE with 95% station-bootstrap range for each method. The winner in each situation is filled."}
+fig1_plot(scores, winner)
+```
+
+```{r numbers}
+n_years <- n_distinct(model_rows$year)
+nr <- function(sit) selfreq$n_rounds[selfreq$situation == sit & selfreq$candidate == "size_0"]
+stopifnot(nr(S1) == nr(S2) * n_years)
+sel0 <- function(sit) { r <- filter(selfreq, situation == sit, candidate == "size_0"); paste(r$n_in_chosen, "of", r$n_rounds) }
+var_d <- diffs |> filter(variant != "main", comparison == "model minus model_main", metric == "mae", situation == S2)
+d_s1_model <- diffs |> filter(situation == S1, variant == "main", rows == "all", metric == "mae",
+                              method == "model", versus == w1)
+fsize <- fpath |> filter(candidates == "all_candidates", chosen) |> pull(size)
+cov_w <- function(sit, meth) cover |> filter(situation == sit, method == meth, type == "empirical") |> pull(coverage)
+adj_bias <- scores |> filter(variant == "main", rows == "all", metric == "bias", method == "adjusted_map") |> pull(estimate)
+ext_cor <- scores |> filter(variant == "main", rows == "all", metric == "correlation",
+                            method %in% c("nearby_sites", "defra_map")) |> pull(estimate)
+```
+
+In situation 1 the model and the station's other years scored almost the same (MAE difference `r formatC(abs(d_s1_model$estimate), format = "f", digits = 3)` µg/m³, 95% range `r mn(f2(d_s1_model$ci_low))` to `r f2(d_s1_model$ci_high)`), so the rule chose the simpler method. Selection chose no predictors in `r sel0(S1)` situation 1 rounds and `r sel0(S2)` situation 2 rounds (situation 1 has more rounds because each of the `r n_years` years is hidden separately within each station group), and the final model fitted to all rows has `r if (all(fsize == 0)) "no predictors in either situation" else paste(fsize, collapse = " and ")`: none of the candidates improved on the station's own level or the overall mean. The nearby sites and the map ranked stations only weakly (correlations `r f2(min(ext_cor))`–`r f2(max(ext_cor))`). Scaling the map removed its bias (`r mn(f2(min(adj_bias)))` to `r f2(max(adj_bias))` µg/m³) but not its scatter. The 95% prediction intervals of the two winners contained the tube in about `r stopifnot(pct(cov_w(S1, w1)) == pct(cov_w(S2, w2))); pct(cov_w(S1, w1))` of hidden rows in both situations. Using a 500 m buffer or the PCM map instead of the main inputs changed the situation 2 model MAE by `r paste(mn(f2(var_d$estimate)), collapse = " and ")` µg/m³ (95% ranges `r if (all(var_d$ci_low < 0 & var_d$ci_high > 0)) "including" else "not all including"` zero).
+
+**Effect on the rail contribution.** Replacing each tested background tube with the winner's estimate would change the in-station rail contributions by a median of `r f1(rl(S1, w1, "median_abs_change_ugm3"))` µg/m³ in situation 1 and `r f1(rl(S2, w2, "median_abs_change_ugm3"))` µg/m³ in situation 2, against a median published rail contribution of `r f1(rl(S1, w1, "median_abs_published_rc_ugm3"))` and `r f1(rl(S2, w2, "median_abs_published_rc_ugm3"))` µg/m³ for the same tubes. The sign of the rail contribution would flip for `r pct(rl(S1, w1, "share_sign_changes"))` and `r pct(rl(S2, w2, "share_sign_changes"))` of tubes respectively. Figure 2 shows the full spread.
+
+```{r fig2, fig.width = 6.6, fig.height = 1.9, fig.cap = "Size of the change in in-station rail contributions if the winner's estimate replaced the background tube (one value per in-station tube and repeat), against the size of the published rail contributions of the same tubes. Cumulative share of tubes."}
+instation <- tubes |>
+  filter(rail_contribution_status == "reported",
+         !grepl("taxi|roadside|bus stop", location_description, ignore.case = TRUE),
+         !(flag_lowcapture_not_annualised %in% TRUE)) |>
+  select(station_code, year, rail_contribution)
+err <- pred |> mutate(situation = ifelse(situation == 1, S1, S2)) |> left_join(win, by = "situation") |> filter(method == winner) |>
+  transmute(situation, station_code, year, change = abs(estimate - bg_no2)) |>
+  inner_join(instation, by = c("station_code", "year"), relationship = "many-to-many")
+# Check against the saved summary (check iv): same medians
+stopifnot(isTRUE(all.equal(median(err$change[err$situation == S1]), rl(S1, w1, "median_abs_change_ugm3"))),
+          isTRUE(all.equal(median(err$change[err$situation == S2]), rl(S2, w2, "median_abs_change_ugm3"))))
+pub <- instation |> semi_join(model_rows, by = c("station_code", "year"))
+f2d <- bind_rows(
+  tibble(what = "Change: station's other years (situation 1)", x = err$change[err$situation == S1]),
+  tibble(what = "Change: average station (situation 2)",       x = err$change[err$situation == S2]),
+  tibble(what = "Published rail contribution (size)",          x = abs(pub$rail_contribution)))
+ggplot(f2d, aes(x, linetype = what)) +
+  stat_ecdf(linewidth = 0.5) +
+  coord_cartesian(xlim = c(0, quantile(f2d$x, 0.98))) +
+  scale_y_continuous(labels = function(v) paste0(100 * v, "%")) +
+  labs(x = "µg/m³", y = "Share of tubes", linetype = NULL) +
+  theme_minimal(base_size = 9) +
+  theme(legend.position = "right", panel.grid.minor = element_blank())
+```
+
+```{r oneyear}
+p2 <- pred |> filter(situation == 2, method %in% c("avg_station", "nearby_sites")) |>
+  left_join(usable_years, by = "station_code") |> mutate(e = estimate - bg_no2)
+oy <- p2 |> group_by(method, one = usable_years == 1) |>
+  summarise(bias = mean(e), mae = mean(abs(e)), n_st = n_distinct(station_code), .groups = "drop")
+o <- function(meth, one, col) oy |> filter(method == meth, one == !!one) |> pull(!!col)
+cma <- function(rows, meth, met, what = "estimate")
+  cm_sc |> filter(rows == !!rows, method == meth, metric == met) |> pull(!!what)
+cmd <- cm_df |> filter(rows == "all", metric == "mae")
+cut_m <- as.numeric(sub("^above_([0-9]+)m_.*", "\\1", cm_cut$side[grepl("^above", cm_cut$side)]))
+```
+
+**Stations with one usable year.** In situation 2 the average station read high at the `r o("avg_station", TRUE, "n_st")` stations with a single usable year (bias +`r f1(o("avg_station", TRUE, "bias"))`, MAE `r f1(o("avg_station", TRUE, "mae"))` µg/m³), where the nearby-sites average was close to unbiased (bias `r mn(f2(o("nearby_sites", TRUE, "bias")))`, MAE `r f1(o("nearby_sites", TRUE, "mae"))`). At stations with more years the pattern reversed: nearby sites read `r f1(-o("nearby_sites", FALSE, "bias"))` µg/m³ low. The analysis does not explain this. After seeing these results, a combined method was scored ("nearby sites unless busy": the average station where annual footfall exceeds `r cut_m` million, otherwise nearby sites). It improved the one-year stations but was worse overall (MAE `r f1(cma("all", "combined", "mae"))` against `r f1(cma("all", "avg_station", "mae"))`; difference `r f2(cmd$estimate)`, 95% range `r f2(cmd$ci_low)` to `r f2(cmd$ci_high)`), and worse at cut-offs of `r n0(min(cm_sens$cutoff) / 1e6)` and `r n0(max(cm_sens$cutoff) / 1e6)` million. It was therefore not adopted. Because it was defined after the results, it is not an independent test.
+
+# Filled gaps
+
+```{r gaps}
+r1 <- range(g1$estimate)
+w2i <- c(unique(g2$pi_low), unique(g2$pi_high))
+nb <- filter(gap, only_2022)
+cross <- sum(gap$rail_interval_crosses_zero, na.rm = TRUE)
+norc <- gap |> filter(n_instation_tubes == 0)
+neg <- sum(nb$rail_contribution < 0, na.rm = TRUE)
+pnz <- filter(gap, station_code == "PNZ"); sun <- filter(gap, station_code == "SUN")
+nm <- function(codes) paste(unique(gap$station_name[gap$station_code %in% codes]), collapse = ", ")
+```
+
+The `r nrow(g1)` situation 1 gaps were filled with the station's other years (`r rng(r1[1], r1[2])` µg/m³), and the `r nrow(g2)` situation 2 gaps with the average station (`r f1(unique(g2$estimate))` µg/m³, 95% interval `r rng(w2i[1], w2i[2])`). The rail contribution is the mean in-station tube minus this estimate. It could not be calculated for `r nrow(norc)` gaps (`r nm(norc$station_code)`), which have no in-station tube with at least 25% capture. Its 95% interval crosses zero in `r cross` of the remaining `r nrow(gap) - nrow(norc)`.
+
+For the `r nrow(nb)` stations monitored only in `r min(sy$year)`, the estimate is flagged: at one-year test stations the average station read about `r round(o("avg_station", TRUE, "bias"))` µg/m³ high. Their nearby-sites averages (`r rng(min(nb$nearby_comparison), max(nb$nearby_comparison))` µg/m³) are given alongside for comparison, and `r neg` of the `r nrow(nb)` implied rail contributions are negative. Penzance (`r rng(min(pnz$rail_contribution), max(pnz$rail_contribution))` µg/m³) and Sunderland (`r rng(min(sun$rail_contribution), max(sun$rail_contribution))` µg/m³) have high implied rail contributions in every gap year; this is noted as an observation only. The full table is in `results/gap_fill/gap_fill.csv`.
+
+# What the analysis suggests
+
+1. Where a station has other usable years, their mean appears to be a close stand-in for a missing year (MAE about `r round(sc(S1, w1, "mae"))` µg/m³), and none of the external information tested improved on it.
+2. For a station with no usable years, none of the sources tested improved on the network mean, although the Defra map ranked stations weakly (correlation `r f2(sc(S2, "defra_map", "correlation"))`). The nearby sites and the Defra map sit well below the station background tubes, which suggests these tubes measure a more locally influenced level than urban background sites or the map represent.
+3. For such stations the uncertainty (95% interval width `r f1(diff(w2i))` µg/m³) is larger than a typical rail contribution, so their implied rail contributions are indicative only.
+
+# Limitations
+
+The dataset is small (`r n_distinct(model_rows$station_code)` stations, at most `r max(usable_years$usable_years)` years each) and from one network, and every score comes from cross-validation within it; no independent set of station background tubes was available. The one-year station pattern is unexplained, and the methods were not tuned to it. The intervals on rail contributions include only the background estimate's uncertainty, not error in the in-station tubes.
+
+# Reproducibility, software and references
+
+Code, data extracts and decision log: [repository link]. All steps run from a clean clone with `renv`; the RSSB report PDFs are not in the repository (download links and checksums are in `data/raw/rssb/README.md`). Testing used recorded seeds (master seed `r as.character(main$master_seed)`); re-running it with the same seeds on a different number of cores gave byte-identical predictions and selections, and the results scripts reproduced every output file. Software: R `r main$r_version`, lme4 `r main$lme4_version`, openair `r packageVersion("openair")`, sf `r packageVersion("sf")`, ggplot2 `r packageVersion("ggplot2")`, knitr `r packageVersion("knitr")`, Quarto `r Sys.getenv("QUARTO_VERSION", system2("quarto", "--version", stdout = TRUE))`.
+
+```{=typst}
+#set text(size: 9pt)
+#set par(spacing: 0.5em)
+```
+
+Bates D., Mächler M., Bolker B., Walker S. (2015) Fitting linear mixed-effects models using lme4. *Journal of Statistical Software* 67(1), 1–48.
+
+Carslaw D.C., Ropkins K. (2012) openair — an R package for air quality data analysis. *Environmental Modelling & Software* 27–28, 52–61.
+
+Defra (2025) Local Air Quality Management Technical Guidance (TG22), version 2.0, May 2025.
+
+Hastie T., Tibshirani R., Friedman J. (2009) *The Elements of Statistical Learning*, 2nd edn. Springer.
+
+Marner B. (2016) Deriving background concentrations of NO~x~ and NO~2~. Air Quality Consultants.
+
+Riley R.D. et al. (2019) Minimum sample size for developing a multivariable prediction model: Part I – continuous outcomes. *Statistics in Medicine* 38, 1262–1275.
+
+Data: RSSB AQMN annual reports; Office of Rail and Road; Defra (© Crown copyright); DfT; contains OS data © Crown copyright and database right 2026; © OpenStreetMap contributors (ODbL); all OGL v3.0 except OpenStreetMap. Full credits in `data/README.md`.

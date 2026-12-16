@@ -1,0 +1,2 @@
+variant,dry_run,master_seed,n_repeats,n_outer_groups,n_inner_groups,max_predictors,n_outer_rounds,n_model_rows,n_stations,n_fits,n_conv_warnings,n_singular_outer,cores,minutes,r_version,lme4_version
+pcm,FALSE,20261214,5,10,5,3,250,284,101,81160,2,0,8,4,4.5.1,2.1.0

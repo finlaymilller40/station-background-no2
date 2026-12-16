@@ -1,0 +1,3 @@
+file,url,downloaded_utc,bytes,sha256
+NaPTAN.xml,https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=xml,2026-12-13T16:44:17Z,579384295,2c22c537e5dd321fc7ad167a5c458997fc23fc82f5930463b6b1d26b5a8dd920
+Stops.csv,https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv,2026-12-13T16:46:03Z,101751867,5d44ada26412fd01b472aa2466166c31a574e2f2fb65605b1c7dc7079d90607a

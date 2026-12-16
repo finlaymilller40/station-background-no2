@@ -1,0 +1,13 @@
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+data/raw/naptan/*.xml
+data/raw/naptan/*.csv
+!data/raw/naptan/manifest.csv
+data/raw/defra_maps/full/
+data/interim/
+data/raw/traffic/full/
+results/stage2/dry_run/
+data/raw/orr/full/
+data/raw/rssb/*.pdf

@@ -1,0 +1,21 @@
+rows,comparison,metric,estimate,ci_low,ci_high,n_rows,n_stations
+all,combined minus avg_station,bias,-7.754133797485279,-8.686801386200512,-6.751855224107984,284,101
+all,combined minus avg_station,mae,3.6139507959664217,2.4241574100795495,4.6698384068988155,284,101
+all,combined minus avg_station,within_5,-0.28661971830985916,-0.39934121621621627,-0.1637352848846335,284,101
+all,combined minus avg_station,correlation,NA,NA,NA,284,101
+usable_years_1,combined minus avg_station,bias,-7.116903424124444,-8.270373281828629,-5.927079082975054,36,36
+usable_years_1,combined minus avg_station,mae,-2.8952212002707904,-4.713359157756603,-1.338675162465323,36,36
+usable_years_1,combined minus avg_station,within_5,0.33333333333333326,0.1104166666666667,0.5833333333333333,36,36
+usable_years_1,combined minus avg_station,correlation,NA,NA,NA,36,36
+usable_years_2,combined minus avg_station,bias,-8.797052361129241,-8.797052361129241,-8.797052361129241,2,1
+usable_years_2,combined minus avg_station,mae,5.033947638870757,5.033947638870757,5.033947638870757,2,1
+usable_years_2,combined minus avg_station,within_5,-1,-1,-1,2,1
+usable_years_2,combined minus avg_station,correlation,NA,NA,NA,2,1
+usable_years_3,combined minus avg_station,bias,-6.958152797394362,-10.21213648899777,-3.668215699465455,30,10
+usable_years_3,combined minus avg_station,mae,3.1650649036582212,-0.48957120454579933,6.38044638751803,30,10
+usable_years_3,combined minus avg_station,within_5,-0.28,-0.6001666666666667,0.11999999999999997,30,10
+usable_years_3,combined minus avg_station,correlation,NA,NA,NA,30,10
+usable_years_4,combined minus avg_station,bias,-7.961235123024301,-9.136897436127239,-6.7579144257252,216,54
+usable_years_4,combined minus avg_station,mae,4.7480099392441,3.423881963338356,5.902223997450474,216,54
+usable_years_4,combined minus avg_station,within_5,-0.3842592592592592,-0.5120601851851853,-0.24534722222222224,216,54
+usable_years_4,combined minus avg_station,correlation,NA,NA,NA,216,54

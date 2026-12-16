@@ -1,0 +1,2 @@
+endpoint,radius_m,osm_base_utc,downloaded_utc,features,bytes,sha256
+https://overpass-api.de/api/interpreter,500,2026-12-15T12:15:22Z,2026-12-15T12:16:38Z,267,13483,bc58149d50e47650617232b9b104b7ebaaab5bf7f4e2f95530cb2fdcbc1c7b04

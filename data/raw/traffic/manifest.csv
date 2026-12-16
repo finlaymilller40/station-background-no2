@@ -1,0 +1,3 @@
+file,url,downloaded_utc,bytes,sha256
+dft_traffic_counts_aadf.zip,https://storage.googleapis.com/dft-statistics/road-traffic/downloads/data-gov-uk/dft_traffic_counts_aadf.zip,2026-12-14T15:08:07Z,19464638,5273cf63da4ca8b317bfe972d8a345e7932db0fff7a7789998a890f0081232b6
+oproad_gpkg_gb.zip,https://api.os.uk/downloads/v1/products/OpenRoads/downloads?area=GB&format=GeoPackage&redirect,2026-12-14T15:08:11Z,1010630367,677cf4bad76c5cecfa30814fb901396ff52be6aa9f344e402f03d430b0964c42
