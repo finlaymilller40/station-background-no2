@@ -296,15 +296,15 @@ neg <- sum(nb$rail_contribution < 0, na.rm = TRUE)
 pnz <- filter(gap, station_code == "PNZ"); sun <- filter(gap, station_code == "SUN")
 ```
 
-The official gap estimates are the planned winners. @tbl-gaps adds the year-shifted estimate for the `r nrow(g1)` situation 1 gaps, with year effects fitted on all rows. The year shift has no prediction interval.
+The primary gap estimates are the planned winners. @tbl-gaps adds the year-shifted estimate for the `r nrow(g1)` situation 1 gaps, with year effects fitted on all rows. The year shift has no prediction interval.
 
 ```{r}
 #| label: tbl-gaps
-#| tbl-cap: "Situation 1 gaps, µg/m³. Official: the station's other years, with its 95% interval. Year-shifted (added after the main results): no interval. Rail contribution: official / year-shifted; a dash means no in-station tube with at least 25% capture."
+#| tbl-cap: "Situation 1 gaps, µg/m³. Primary: the station's other years, with its 95% interval. Year-shifted (added after the main results): no interval. Rail contribution: primary / year-shifted; a dash means no in-station tube with at least 25% capture."
 t5 <- g1 |> inner_join(select(gap_ys, station_code, year, year_shift_estimate, rail_contribution_year_shift),
                        by = c("station_code", "year")) |>
   transmute(Station = station_name, Year = year,
-            `Official (95% interval)` = paste0(f1(estimate), " (", rng(pi_low, pi_high), ")"),
+            `Primary (95% interval)` = paste0(f1(estimate), " (", rng(pi_low, pi_high), ")"),
             `Year-shifted` = f1(year_shift_estimate),
             `Rail contribution` = ifelse(is.na(rail_contribution), "–",
                                          paste0(f1(rail_contribution), " / ", f1(rail_contribution_year_shift))))

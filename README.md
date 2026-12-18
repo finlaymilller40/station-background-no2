@@ -1,95 +1,125 @@
-# Estimating station background NO₂ when the background tube is missing
+# Estimating missing background NO₂ at railway stations in Great Britain
 
-How well a missing station background NO₂ diffusion tube in RSSB's Air Quality Monitoring Network (AQMN) can be estimated, and by which method.
+An independent analysis of the RSSB Air Quality Monitoring Network, 2022–2025.
 
-Independent analysis of public RSSB data; not affiliated with RSSB.
+Author: Finlay Miller · This project uses publicly available data and is not affiliated with RSSB.
 
-Author: Finlay Miller
+**[Technical note](report/technical_note.pdf)** · **[Full analysis](ANALYSIS.md)** · **[Decision log](DECISIONS.md)** · **[Results](results/)** · **[How to reproduce](#how-to-reproduce)**
+
+Between 2022 and 2025, missing or incomplete background measurements meant that the Rail Safety and Standards Board (RSSB) did not report rail contributions to NO₂ for 24 station-years at 16 stations. A rail contribution is calculated by subtracting the background concentration outside a station from measurements inside it. This project tests whether the missing background values can be estimated reliably, using a station's own readings from other years, national monitoring sites, Defra background maps and the transport activity around each station.
+
+Testing against known measurements showed that a station's own readings from other years gave close estimates. For stations without any usable readings, none of the methods tested improved on the network average, and the estimates were too uncertain to support a reliable rail contribution.
 
 ## Contents
 
-- [Overview](#overview)
-- [Questions answered](#questions-answered)
 - [Key findings](#key-findings)
-- [What the analysis suggests](#what-the-analysis-suggests)
-- [Limitations and next steps](#limitations-and-next-steps)
+- [Background](#background)
 - [Data](#data)
-- [Method](#method)
-- [Documents](#documents)
+- [Methodology](#methodology)
+- [What the results mean for rail contributions](#what-the-results-mean-for-rail-contributions)
+- [Limitations and future work](#limitations-and-future-work)
+- [Full analysis and outputs](#full-analysis-and-outputs)
 - [Repository structure](#repository-structure)
 - [How to reproduce](#how-to-reproduce)
 - [Tools](#tools)
 - [Credits, licence and authorship](#credits-licence-and-authorship)
 
-## Overview
-
-Each AQMN station has a background tube at an external location outside the station. The rail contribution at an in-station tube is that tube minus the background tube. If the background tube is missing, or has under three months of data, no rail contribution can be calculated for that year. This applies to 24 station-years at 16 stations in 2022–2025: in 4 the station has other usable years, and in 20 it has none.
-
-## Questions answered
-
-1. How well can a missing background tube be estimated when the station has other usable years?
-2. How well can it be estimated for a station with no usable years?
-3. Do nearby monitoring sites or the Defra background map work as stand-ins?
-
 ## Key findings
 
-1. The mean of the station's other years came within 2.0 µg/m³ on average; adjusting it for the network-wide year effect (added after the main results) lowered this to 1.9 µg/m³.
-2. No method beat the mean of all stations, which came within 5.2 µg/m³ on average.
-3. No: both read 8.2 to 9.6 µg/m³ below the background tubes on average and ranked stations only weakly (correlations 0.10 to 0.40).
+| Situation | Best planned method | MAE (95% CI) | Within ±5 µg/m³ | Rail contributions that would change sign |
+|---|---|---|---|---|
+| Station has other usable years | Mean of the station's other years | 2.03 µg/m³ (1.72–2.35) | 92% | 4% |
+| Station has no usable years | Network average | 5.20 µg/m³ (4.44–6.07) | 58% | 13% |
 
-| Situation | Method | MAE, µg/m³ (95% range) | Within ±5 µg/m³ |
-|---|---|---|---|
-| 1: station has other usable years (248 station-years, 65 stations) | Station's other years (planned winner) | 2.0 (1.7–2.4) | 92% |
-| 1: same rows | Station's other years, year-adjusted (added after the main results) | 1.9 (1.6–2.2) | 93% |
-| 2: station has no usable years (284 station-years, 101 stations) | Average station (planned winner) | 5.2 (4.4–6.1) | 58% |
+- **A station's own history was the strongest guide.** None of the other methods in the planned comparison clearly improved on the mean of a station's other usable years.
+- **The standard background estimates read low.** Nearby national monitoring sites and the Defra background map read 8.2 to 9.6 µg/m³ below the station background tubes on average.
+- **Allowing for the yearly decline helped slightly.** An exploratory adjustment for the network-wide trend lowered the error from 2.03 to 1.88 µg/m³ for stations with history.
+- **In practice, few gaps can be filled reliably.** Only 4 of the 24 gaps have usable history, and only one of those (Glasgow Queen Street, 2024) has an in-station tube from which a rail contribution can be calculated. The other 20 can be estimated only indicatively.
 
-MAE is the mean absolute error. Ranges are 95% station-bootstrap intervals.
+*MAE is the mean absolute error, the typical size of an estimate's error. CI is a 95% confidence interval from resampling stations. ±5 µg/m³ is a practical tolerance set in the design, not an external standard.*
 
-![Mean absolute error with 95% range for each of the six planned methods, in each situation. The winner in each situation is filled.](report/figures/fig1_mae.png)
+<img src="report/figures/fig_map.png" alt="Map of Great Britain showing the 117 AQMN stations, with the 16 stations that have a gap filled in black." width="480">
 
-## What the analysis suggests
+*Figure 1. The 117 stations in the RSSB Air Quality Monitoring Network, 2022–2025. The 16 stations with at least one gap (a missing background tube, or one with under three months of data) are filled in black. Gap stations are spread across the network, from Glasgow Queen Street and Haymarket in Scotland to London Euston, London Liverpool Street and Penzance. The grey background is every bus and coach stop in NaPTAN, drawn to show the outline of Great Britain.*
 
-1. Where a station has other usable years, their mean appears to be a close stand-in for a missing year. Adjusting it for the network-wide year effect appears to reduce the error a little further.
-2. The background tubes share a year-to-year movement across the network. None of the inputs tested explains it at single stations.
-3. For a station with no usable years, none of the sources tested improved on the network mean. The nearby sites and the map sit well below the tubes, which suggests the tubes measure a more locally influenced level.
-4. For such stations the 95% interval (width 26.0 µg/m³) is wider than a typical rail contribution, so their implied rail contributions are indicative only.
+![Mean absolute error with 95% confidence interval for each of the six methods, in each situation; the winner is filled.](report/figures/fig1_mae.png)
 
-## Limitations and next steps
+*Figure 2. Mean absolute error (MAE) of each method, with its 95% confidence interval, for a station with other usable years (situation 1) and one with none (situation 2). The filled point is each situation's best planned method. With history, the station's own other years (and the model, which in practice did the same) were far closer than any outside source; without it, nothing beat the network average.*
 
-Limitations:
+## Background
 
-- The dataset is small (101 stations, at most 4 years each) and from one network; every score comes from cross-validation within it.
-- Stations with a single usable year behave differently, and this is unexplained.
-- A single nationwide year shift under-corrects London, where the tubes fell faster.
-- Taxi, bus and road inputs are fixed snapshots, so local changes around a station cannot be detected.
-- The largest year-to-year misses remain unexplained.
+Each AQMN station has a background tube, placed outside the station and away from immediate emission sources as far as possible. When this tube is missing, or has under three months of data in a year, RSSB does not report a rail contribution for that station-year.
 
-Possible extensions of this analysis:
-
-- Test the year adjustment as a planned method, fixed before the results are seen.
-- Try a regional year adjustment, if more stations become available.
-- Add year-varying local inputs (for example taxi ranks and bus stops by year), and validate on an independent set of station background tubes.
+The 24 gaps fall into two situations, which need different approaches. In 4 cases the station has other years with a usable background tube (situation 1). In the other 20 it has none (situation 2).
 
 ## Data
 
-- **Tubes:** RSSB AQMN annual reports 2022–2023 and 2024–2025, every tube-year at 117 stations.
-- **Nearby sites:** AURN, Scottish Air Quality and Air Quality England annual NO₂, via openair.
-- **Defra maps:** LAQM background maps (2021 base) and PCM modelled NO₂, for each station's 1 km square.
-- **Traffic:** DfT road traffic counts on OS Open Roads.
-- **Bus stops:** NaPTAN.
-- **Taxi ranks:** OpenStreetMap.
-- **Footfall:** ORR estimates of station usage.
+| Source | Used for |
+|---|---|
+| [RSSB AQMN annual reports, 2022–2023 and 2024–2025](https://www.rssb.co.uk/sustainability/clean-air/air-quality-monitoring-for-the-rail-industry/stations-air-quality-monitoring-network) | Background and in-station tube values at 117 stations |
+| [AURN](https://uk-air.defra.gov.uk/networks/network-info?view=aurn), [Scottish Air Quality](https://www.scottishairquality.scot/) and [Air Quality England](https://www.airqualityengland.co.uk/), via [openair](https://openair-project.github.io/book/) | Nearby monitoring-site averages |
+| [Defra LAQM background maps](https://uk-air.defra.gov.uk/data/laqm-background-home) and [PCM](https://uk-air.defra.gov.uk/data/pcm-data) | Map values for each station's 1 km square |
+| [DfT traffic counts](https://roadtraffic.dft.gov.uk/downloads) on [OS Open Roads](https://osdatahub.os.uk/downloads/open/OpenRoads) | Traffic within 300 m and distance to major roads |
+| [NaPTAN](https://beta-naptan.dft.gov.uk/) and [OpenStreetMap](https://www.openstreetmap.org/) | Bus stops and taxi ranks within 300 m |
+| [ORR station usage estimates](https://dataportal.orr.gov.uk/statistics/usage/estimates-of-station-usage/) | Station footfall |
 
-## Method
+## Methodology
 
-**Planned analysis.** Six methods were compared, from simplest to most complex: the average of all stations, the station's own other years, the average of nearby monitoring sites, the Defra background map, the map scaled to the tubes, and a mixed-effects model choosing up to 3 of 8 local predictors (traffic, bus stops, taxi ranks, footfall and others). Each was tested by hiding whole groups of stations (10 groups, repeated 5 times), building the method on the rest and scoring it on the hidden tubes, with the model's predictors chosen inside the training data only. The rule for picking a winner (the simplest method not clearly worse than the best) was fixed before the results were seen.
+Five baseline methods were compared:
 
-**Further investigation (added after the main results).** The planned winner's error depended on the year, and the background tubes fell across the network by about 0.7 µg/m³ a year. A year shift, which adds a network-wide year effect to each winner, and the lowest-error model, used instead of the one-SE rule, were scored on the same hidden rows. A combined method for stations with one usable year was tested and rejected. None of this changes the winners.
+- the network average;
+- the mean of the station's other years;
+- the average of nearby national monitoring sites;
+- the Defra background map;
+- the map scaled to the tubes.
 
-## Documents
+A linear mixed-effects regression model was then built to test whether local transport characteristics (traffic, road distance, bus stops, taxi ranks and footfall), together with the map and nearby sites, explained differences between stations. It allowed up to 3 predictors, selected using training data only.
 
-- [Technical note (PDF, 5 pages)](report/technical_note.pdf)
-- [Decision log](DECISIONS.md): every design choice, with its reasoning
+Methods were evaluated using repeated cross-validation designed to reproduce the two real-world situations:
+
+- **With historical measurements:** individual years were withheld while the station's other observations were retained (248 station-years at 65 stations).
+- **Without historical measurements:** entire stations were withheld (284 station-years at 101 stations).
+
+Both procedures were repeated five times with different station groupings. The rule for choosing the best method was set before any results were seen: a more complex method had to be clearly more accurate than a simpler one.
+
+Further checks were added after the main results. They looked at stations with only one usable year, the year-to-year trend, an adjustment for that trend, and the model without its cautious selection rule. They are reported separately and do not change the main results.
+
+## What the results mean for rail contributions
+
+For stations with history, the mean of their other years performed as well as the model, which in practice estimated only each station's own level. For stations without history, no local predictor improved accuracy enough to be retained, and no method improved on the network average.
+
+Translating the errors into rail-contribution terms shows the practical difference. With history, using the estimate would change rail contributions by a median of 1.4 µg/m³, against a median published contribution of 12.2 µg/m³. Without history, the median change is 4.1 µg/m³ against 11.5 µg/m³, and about one rail contribution in eight would change sign.
+
+Background tubes fell by about 0.7 µg/m³ a year across the network, and faster in London. Averaging a station's other years therefore reads slightly low for early years and high for late ones. Adjusting for the trend largely removed this year-specific bias.
+
+At stations with only one usable year, the network average overestimated background NO₂ by about 7 µg/m³. Eight of the 20 gaps without usable history occur at stations monitored only in 2022. Their estimates are flagged because they may be subject to a similar bias.
+
+![Situation 1 bias by withheld year, with 95% confidence intervals, for the planned method and the year-adjusted method.](report/figures/fig_year_bias.png)
+
+*Figure 3. Bias (mean of estimate minus tube) for stations with history, by the year withheld, with 95% confidence intervals. The planned method (the station's other years, filled) reads low when an early year is withheld and high when a late one is, because background tubes fell across the network. The year-adjusted method (open) brings every year close to zero.*
+
+Taken together, the results suggest that the value of an estimated background depends mainly on whether the station has its own measurements from other years. Where it does, a missing year can be estimated with relatively small errors. Where it does not, the external sources tested here recovered little station-specific information.
+
+## Limitations and future work
+
+- The dataset is small (101 stations, at most 4 years each) and from one network, with no independent data for validation.
+- The stations needing estimates may differ systematically from those used for testing. Stations with one usable year behaved differently, for reasons that remain unexplained, and 8 of the gaps without history are at stations monitored only in 2022.
+- A single national trend appears to under-correct London.
+- Local transport inputs are single snapshots, so changes over time could not be tested.
+
+With more data, natural next steps would be:
+
+- testing the trend adjustment as a planned method;
+- estimating regional trends;
+- testing station characteristics such as station type and urban density;
+- validating on independent tubes.
+
+## Full analysis and outputs
+
+- **Full analysis:** method choices, predictor reasoning, testing design and all results. [ANALYSIS.md](ANALYSIS.md)
+- **Technical note:** a 5-page summary. [report/technical_note.pdf](report/technical_note.pdf)
+- **Decision log:** every design choice, with its reasoning. [DECISIONS.md](DECISIONS.md)
+- **Gap estimates:** [results/gap_fill/](results/gap_fill/)
 
 ## Repository structure
 
@@ -101,7 +131,9 @@ data/processed/    the built tables; station_year.csv is the analysis dataset
 results/stage2/    test scores, winner, checks and predictions; year_shift/, min_error_model/ and
                    year_trend/ hold the further investigation
 results/gap_fill/  the 24 filled gaps with intervals and flags, and the year-shifted comparison
-report/            technical note (Quarto source and PDF) and the README figure
+report/            technical note (Quarto source and PDF), figures for the note, README and ANALYSIS,
+                   and the script that writes the ANALYSIS tables
+ANALYSIS.md        full analysis: method choices, predictor reasoning, testing design and all results
 DECISIONS.md       decision log
 ```
 
@@ -139,7 +171,7 @@ source("R/21_gap_fill_year_shift.R")    # -> results/gap_fill/year_shift_situati
 source("R/22_stage2_year_trend.R")      # -> results/stage2/year_trend/ (D97, added after the main results)
 ```
 
-Figure 1 for this README: `Rscript report/figures.R`. To re-render the technical note (needs [Quarto](https://quarto.org); it uses the bundled Typst engine, no LaTeX):
+Figures for this README and ANALYSIS.md: `Rscript report/figures.R`. Tables 1 and 2 of ANALYSIS.md: `Rscript report/md_tables.R`. To re-render the technical note (needs [Quarto](https://quarto.org); it uses the bundled Typst engine, no LaTeX):
 
 ```bash
 cd report && quarto render technical_note.qmd
