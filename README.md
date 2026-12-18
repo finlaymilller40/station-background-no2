@@ -4,15 +4,38 @@ How well a missing station background NO₂ diffusion tube in RSSB's Air Quality
 
 Independent analysis of public RSSB data; not affiliated with RSSB.
 
-## Summary
+Author: Finlay Miller
 
-The rail contribution at an in-station tube is that tube minus the station background tube. If the background tube is missing, or has under three months of data, that year has no rail contribution. This applies to 24 station-years in 2022–2025.
+## Contents
 
-**Planned analysis.** Six methods were tested on 284 station-years at 101 stations, by hiding real background tubes. Where a station has other usable years, their mean came within 2.0 µg/m³ on average. Where it has none, no method beat the mean of all stations (5.2 µg/m³). Nearby monitoring sites and Defra's background map read 8.2 to 9.6 µg/m³ below the tubes on average.
+- [Overview](#overview)
+- [Questions answered](#questions-answered)
+- [Key findings](#key-findings)
+- [What the analysis suggests](#what-the-analysis-suggests)
+- [Limitations and next steps](#limitations-and-next-steps)
+- [Data](#data)
+- [Method](#method)
+- [Documents](#documents)
+- [Repository structure](#repository-structure)
+- [How to reproduce](#how-to-reproduce)
+- [Tools](#tools)
+- [Credits, licence and authorship](#credits-licence-and-authorship)
 
-**Further investigation (added after the main results).** The background tubes fell across the network by about 0.7 µg/m³ a year. Adjusting the station's other years for this lowered the error to 1.9 µg/m³. It gave no gain for stations with no usable years.
+## Overview
+
+Each AQMN station has a background tube at an external location outside the station. The rail contribution at an in-station tube is that tube minus the background tube. If the background tube is missing, or has under three months of data, no rail contribution can be calculated for that year. This applies to 24 station-years at 16 stations in 2022–2025: in 4 the station has other usable years, and in 20 it has none.
+
+## Questions answered
+
+1. How well can a missing background tube be estimated when the station has other usable years?
+2. How well can it be estimated for a station with no usable years?
+3. Do nearby monitoring sites or the Defra background map work as stand-ins?
 
 ## Key findings
+
+1. The mean of the station's other years came within 2.0 µg/m³ on average; adjusting it for the network-wide year effect (added after the main results) lowered this to 1.9 µg/m³.
+2. No method beat the mean of all stations, which came within 5.2 µg/m³ on average.
+3. No: both read 8.2 to 9.6 µg/m³ below the background tubes on average and ranked stations only weakly (correlations 0.10 to 0.40).
 
 | Situation | Method | MAE, µg/m³ (95% range) | Within ±5 µg/m³ |
 |---|---|---|---|
@@ -31,7 +54,9 @@ MAE is the mean absolute error. Ranges are 95% station-bootstrap intervals.
 3. For a station with no usable years, none of the sources tested improved on the network mean. The nearby sites and the map sit well below the tubes, which suggests the tubes measure a more locally influenced level.
 4. For such stations the 95% interval (width 26.0 µg/m³) is wider than a typical rail contribution, so their implied rail contributions are indicative only.
 
-## Limitations
+## Limitations and next steps
+
+Limitations:
 
 - The dataset is small (101 stations, at most 4 years each) and from one network; every score comes from cross-validation within it.
 - Stations with a single usable year behave differently, and this is unexplained.
@@ -39,16 +64,34 @@ MAE is the mean absolute error. Ranges are 95% station-bootstrap intervals.
 - Taxi, bus and road inputs are fixed snapshots, so local changes around a station cannot be detected.
 - The largest year-to-year misses remain unexplained.
 
+Possible extensions of this analysis:
+
+- Test the year adjustment as a planned method, fixed before the results are seen.
+- Try a regional year adjustment, if more stations become available.
+- Add year-varying local inputs (for example taxi ranks and bus stops by year), and validate on an independent set of station background tubes.
+
+## Data
+
+- **Tubes:** RSSB AQMN annual reports 2022–2023 and 2024–2025, every tube-year at 117 stations.
+- **Nearby sites:** AURN, Scottish Air Quality and Air Quality England annual NO₂, via openair.
+- **Defra maps:** LAQM background maps (2021 base) and PCM modelled NO₂, for each station's 1 km square.
+- **Traffic:** DfT road traffic counts on OS Open Roads.
+- **Bus stops:** NaPTAN.
+- **Taxi ranks:** OpenStreetMap.
+- **Footfall:** ORR estimates of station usage.
+
+## Method
+
+**Planned analysis.** Six methods were compared, from simplest to most complex: the average of all stations, the station's own other years, the average of nearby monitoring sites, the Defra background map, the map scaled to the tubes, and a mixed-effects model choosing up to 3 of 8 local predictors (traffic, bus stops, taxi ranks, footfall and others). Each was tested by hiding whole groups of stations (10 groups, repeated 5 times), building the method on the rest and scoring it on the hidden tubes, with the model's predictors chosen inside the training data only. The rule for picking a winner (the simplest method not clearly worse than the best) was fixed before the results were seen.
+
+**Further investigation (added after the main results).** The planned winner's error depended on the year, and the background tubes fell across the network by about 0.7 µg/m³ a year. A year shift, which adds a network-wide year effect to each winner, and the lowest-error model, used instead of the one-SE rule, were scored on the same hidden rows. A combined method for stations with one usable year was tested and rejected. None of this changes the winners.
+
 ## Documents
 
 - [Technical note (PDF, 5 pages)](report/technical_note.pdf)
-- [Decision log](DECISIONS.md)
+- [Decision log](DECISIONS.md): every design choice, with its reasoning
 
-## How it was done
-
-Six methods were compared, from simplest to most complex: the average of all stations, the station's own other years, the average of nearby monitoring sites, the Defra background map, the map scaled to the tubes, and a mixed-effects model choosing up to 3 of 8 local predictors (traffic, bus stops, taxi ranks, footfall and others). Each was tested by hiding whole groups of stations (10 groups, repeated 5 times), building the method on the rest and scoring it on the hidden tubes, with the model's predictors chosen inside the training data only. The rule for picking a winner (the simplest method not clearly worse than the best) was fixed before the results were seen. After the main results, a year shift and the lowest-error model (instead of the one-SE rule) were added as checks, on the same hidden rows; they do not change the winners.
-
-## Repository map
+## Repository structure
 
 ```
 R/                 numbered scripts, run in order (01-12 build the dataset, 13-18 the planned analysis,
@@ -62,7 +105,7 @@ report/            technical note (Quarto source and PDF) and the README figure
 DECISIONS.md       decision log
 ```
 
-## Reproduce
+## How to reproduce
 
 Requirements: R 4.5.1 (the version in `renv.lock`), and the system libraries GDAL, GEOS and PROJ (for `sf`) and poppler (for `pdftools`). On macOS and Windows the CRAN binaries include them; on Linux install them first (e.g. `libgdal-dev libgeos-dev libproj-dev libpoppler-cpp-dev`). `R/01` needs the two RSSB report PDFs, which are not in git: `data/raw/rssb/README.md` gives the download links and checksums. Every later step runs from the committed extracts.
 
@@ -109,7 +152,11 @@ Run from the project root. `R/03` downloads a new NaPTAN snapshot only if `NAPTA
 
 </details>
 
-## Data sources and credits
+## Tools
+
+R 4.5.1, lme4, openair, sf, ggplot2, renv, Quarto.
+
+## Credits, licence and authorship
 
 - **RSSB**: AQMN annual reports 2022–2023 and 2024–2025 (tube data).
 - **Office of Rail and Road**: estimates of station usage (footfall); OGL v3.0.
@@ -121,8 +168,8 @@ Run from the project root. `R/03` downloads a new NaPTAN snapshot only if `NAPTA
 
 Full attribution lines and licence terms are in [data/README.md](data/README.md#data-sources-and-credits).
 
-## Licence and authorship
-
 Code: MIT ([LICENSE](LICENSE)). Data remain under their own licences (above).
 
 Analysis designed and decided by Finlay Miller; code written with Claude Code. Every decision and its reasoning is in [DECISIONS.md](DECISIONS.md).
+
+Contact: finlaymiller@outlook.com

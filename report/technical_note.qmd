@@ -118,7 +118,7 @@ The question is how well a station's background NO~2~ tube can be estimated when
 - **Planned analysis, external sources.** Nearby monitoring sites and the Defra background map read `r f1(-max(ext_bias))` to `r f1(-min(ext_bias))` µg/m³ below the station background tubes on average.
 - **Further investigation (added after the main results).** The background tubes fell across the network by about `r f1(-tr_sl$tube[tr_sl$area == "All"])` µg/m³ a year. Adjusting the station's other years for this lowered the situation 1 MAE to `r f1(yss(S1, "year_shift", "mae"))` µg/m³. It gave no gain for stations with no usable years.
 
-The analysis suggests that a station's own history, adjusted for the network-wide year effect, is the closest estimate available. For new stations, the uncertainty is larger than a typical rail contribution.
+A station's own history, adjusted for the network-wide year effect, appears to be the closest estimate available. For new stations, the uncertainty is larger than a typical rail contribution.
 
 # The problem
 
@@ -223,15 +223,13 @@ nst <- function(a) tr_sl |> filter(area == a) |> pull(n_stations)
 ccr <- tr_cc |> filter(input != "tube")
 ye <- function(y, col) tr_ye |> filter(year == y) |> pull(!!col)
 d34 <- function(col) ye(2024, col) - ye(2023, col)
-d45 <- function(col) ye(2025, col) - ye(2024, col)
 d34i <- ye(2024, "intercept_ugm3") - ye(2023, "intercept_ugm3")
-d45i <- ye(2025, "intercept_ugm3") - ye(2024, "intercept_ugm3")
 wb <- function(y) yss(S1, w1, "bias", rows = paste0("year_", y))
 ```
 
-**The year trend.** The situation 1 winner's bias depended on the hidden year. It was `r mn(f1(wb(2022)))` µg/m³ in 2022 and +`r f1(wb(2025))` µg/m³ in 2025 (@fig-year). At the `r nst("All")` stations with a usable tube in all four years, the mean background tube fell by `r f1(-sl("All"))` µg/m³ a year. The nearby sites fell by `r f1(-sl("All", "nearby"))` µg/m³ and the map by `r f1(-sl("All", "map"))` µg/m³ a year. The tube fell by `r f1(-sl("London"))` µg/m³ a year at `r nst("London")` London stations and by `r f1(-sl("Outside London"))` µg/m³ at the other `r nst("Outside London")`. Station by station, no input tracked the tube's change from one year to the next. Across `r tr_cc$n_pairs[tr_cc$input == "tube"]` pairs of consecutive years, the correlations with the changes in nearby sites, map, footfall and traffic ranged from `r mn(f2(min(ccr$correlation)))` to `r f2(max(ccr$correlation))`. The 2024–2025 report lists the tube changes made in those years, and none moved or replaced a background tube (RSSB 2026, p. 13).
+**The year trend.** The situation 1 winner's bias depended on the hidden year. It was `r mn(f1(wb(2022)))` µg/m³ in 2022 and +`r f1(wb(2025))` µg/m³ in 2025 (@fig-year). At the `r nst("All")` stations with a usable tube in all four years, the mean background tube fell by `r f1(-sl("All"))` µg/m³ a year. The nearby sites fell by `r f1(-sl("All", "nearby"))` µg/m³ and the map by `r f1(-sl("All", "map"))` µg/m³ a year. The tube fell by `r f1(-sl("London"))` µg/m³ a year at the `r nst("London")` London stations with all four years and by `r f1(-sl("Outside London"))` µg/m³ at the other `r nst("Outside London")`. Station by station, no input tracked the tube's change from one year to the next. Across `r tr_cc$n_pairs[tr_cc$input == "tube"]` pairs of consecutive years, the correlations with the changes in nearby sites, map, footfall and traffic ranged from `r mn(f2(min(ccr$correlation)))` to `r f2(max(ccr$correlation))`. The 2024–2025 report lists the tube changes made in those years, and none moved or replaced a background tube (RSSB 2026, p. 13).
 
-As an observation only: from 2023 to 2024 the tubes' year effect changed by `r mn(f2(d34("tube")))` µg/m³. The bias-adjustment intercept printed in the reports changed by `r mn(f2(d34i))` µg/m³ (RSSB 2026, pp. 71–72). The nearby reference monitors changed by `r mn(f2(d34("nearby")))` µg/m³ at the same stations. From 2024 to 2025 the pattern does not hold (tubes `r mn(f2(d45("tube")))`, intercept +`r f2(d45i)` µg/m³). The slope factors printed for 2024 and 2025 (`r f2(ye(2024, "slope_factor"))` and `r f2(ye(2025, "slope_factor"))`) are far from 1. Applied as printed, they would imply much larger changes than the tubes show.
+As an observation only: from 2023 to 2024 the tubes' year effect changed by `r mn(f2(d34("tube")))` µg/m³, close to the change in the printed bias-adjustment intercept (`r mn(f2(d34i))` µg/m³; RSSB 2026, pp. 71–72). The nearby reference monitors changed by `r mn(f2(d34("nearby")))` µg/m³. The pattern does not hold from 2024 to 2025.
 
 **Adjusting for the year.** The year shift adds a year effect to each planned winner. The year effects come from the training stations only, comparing each station with itself across years. In situation 1 it lowered the MAE by `r f2(-ysd(S1, "mae"))` µg/m³ (95% range of the difference `r rng2(ysd(S1, "mae", "ci_low"), ysd(S1, "mae", "ci_high"))`) and removed the bias by hidden year. In situation 2 it gave no gain (95% range `r rng2(ysd(S2, "mae", "ci_low"), ysd(S2, "mae", "ci_high"))`).
 
