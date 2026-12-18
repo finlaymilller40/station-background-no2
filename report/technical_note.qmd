@@ -327,7 +327,7 @@ The dataset is small (`r n_distinct(model_rows$station_code)` stations, at most 
 
 # Reproducibility, software and references
 
-Code, data extracts and decision log: [repository link]. All steps run from a clean clone with `renv`. The RSSB report PDFs are not in the repository; download links and checksums are in `data/raw/rssb/README.md`. Testing used recorded seeds (master seed `r as.character(main$master_seed)`), and a re-run gave byte-identical results. The further investigation reuses the same rounds, rows and bootstrap, and its scripts stop unless the winners' scores are reproduced. Software: R `r main$r_version`, lme4 `r main$lme4_version`, openair `r packageVersion("openair")`, sf `r packageVersion("sf")`, ggplot2 `r packageVersion("ggplot2")`, knitr `r packageVersion("knitr")`, Quarto `r Sys.getenv("QUARTO_VERSION", system2("quarto", "--version", stdout = TRUE))`.
+Code, data extracts and decision log: <https://github.com/finlaymilller40/station-background-no2>. All steps run from a clean clone with `renv`. The RSSB report PDFs are not in the repository; download links and checksums are in `data/raw/rssb/README.md`. Testing used recorded seeds (master seed `r as.character(main$master_seed)`), and a re-run gave byte-identical results. The further investigation reuses the same rounds, rows and bootstrap, and its scripts stop unless the winners' scores are reproduced. Software: R `r main$r_version`, lme4 `r main$lme4_version`, openair `r packageVersion("openair")`, sf `r packageVersion("sf")`, ggplot2 `r packageVersion("ggplot2")`, knitr `r packageVersion("knitr")`, Quarto `r Sys.getenv("QUARTO_VERSION", system2("quarto", "--version", stdout = TRUE))`.
 
 ```{=typst}
 #set text(size: 9pt)
