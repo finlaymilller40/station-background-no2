@@ -44,10 +44,10 @@ where $`y_{it}`$ is the background NO₂ at station $`i`$ in year $`t`$, $`x_{ki
 |---|---|
 | Nearby-sites average | Reflects the region and the year, such as a more polluted area or a worse year. |
 | Defra map value | Reflects all known emission sources across the station's square kilometre. |
-| Road traffic within 300 m | Vehicle exhaust is the main source of urban NO₂, and nearby traffic is among the strongest predictors in large European studies [4, 5]. Road pollution falls to background levels within a few hundred metres [7]. A 300 m radius was used because 69 stations have no major road within 100 m. |
+| Road traffic within 300 m | Vehicle exhaust is the main source of urban NO₂, and nearby traffic is among the strongest predictors in large European studies [4, 5]. Road pollution falls to background levels within a few hundred metres [7]. A 300 m radius was used because 58 of the 101 stations in the analysis have no major road within 100 m. |
 | Distance to the nearest major road | NO₂ concentrations fall steeply with distance from busy roads [7]. |
 | Bus stops within 300 m | Buses idle and pull away close to stations. RSSB's 2024–2025 report names bus stops as an influence on background tubes [9], and a Greater London study found that more bus stops near schools were associated with a higher likelihood of exceeding the annual NO₂ guideline [10]. |
-| Taxi ranks within 300 m | Taxis idle at station entrances. RSSB's reports name taxi activity [8, 9]; no published study was found that tests it, so its inclusion rests on RSSB's observation. |
+| Taxi ranks within 300 m | Taxis idle at station entrances. RSSB's 2024–2025 report names taxi activity as an influence on background tubes [9], and the 2022–2023 report describes taxis idling at ranks [8]; no published study was found that tests it, so its inclusion rests on RSSB's observations. |
 | Distance to the nearby sites | More distant nearby sites are more likely to be rural and cleaner than the station's area, so their average may undershoot. |
 | Station footfall | Busier stations are likely to attract more buses, taxis, drop-offs and traffic, so footfall may capture this activity in a single measure. |
 

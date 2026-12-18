@@ -12,11 +12,11 @@ busy" (D89) was tested and rejected. No Stage 2 output is changed.
 
 ### `year_shift_situation1.csv`, `year_effects_all_rows.csv` (D96, added after the main results)
 Made by `R/21_gap_fill_year_shift.R`. A comparison for the 4 situation 1 gaps, not the
-official estimate: the station's other years adjusted by the year shift (D94), with year
+primary estimate: the station's other years adjusted by the year shift (D94), with year
 effects from `lm(bg_no2 ~ factor(station_code) + factor(year))` on all 284 model rows.
 **No prediction interval**: the method has no inner loop.
 
 | File | One row per | Contents |
 |---|---|---|
-| `year_shift_situation1.csv` | situation 1 gap (4) | `model_years`, `official_estimate` (= `gap_fill.csv`), `station_years_estimate`, `year_adjustment`, `year_shift_estimate`, `instation_no2_mean`, `rail_contribution_official`, `rail_contribution_year_shift` (point values), `interval` (none). |
+| `year_shift_situation1.csv` | situation 1 gap (4) | `model_years`, `primary_estimate` (= `gap_fill.csv`), `station_years_estimate`, `year_adjustment`, `year_shift_estimate`, `instation_no2_mean`, `rail_contribution_primary`, `rail_contribution_year_shift` (point values), `interval` (none). |
 | `year_effects_all_rows.csv` | year | `effect_vs_2022` and `effect_centred` (µg/m³), `n_rows`. |

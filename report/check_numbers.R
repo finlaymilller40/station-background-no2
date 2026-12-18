@@ -160,7 +160,8 @@ cond(R, "with history: no other method clearly better (no MAE difference CI belo
 # ---- ANALYSIS --------------------------------------------------------------------------------
 A <- "ANALYSIS"
 chk(A, "with {} stations, they would", n_distinct(model_rows$station_code))
-chk(A, "because {} stations have no major road within 100 m", sum(no100$none))
+no100m <- filter(no100, station_code %in% model_rows$station_code)
+chk(A, "because {} of the {} stations in the analysis have no major road within 100 m", sum(no100m$none), nrow(no100m))
 chk(A, "The {} stations were divided into {} groups", n_distinct(model_rows$station_code), run$n_outer_groups)
 s1_rounds <- run$n_outer_groups * 4 * run$n_repeats
 cond(A, "situation 1 rounds = 200 in selections", nrow(filter(rd("results/stage2/selections.csv"), situation == 1)) == s1_rounds)

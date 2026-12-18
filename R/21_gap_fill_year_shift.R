@@ -1,7 +1,7 @@
 # 21_gap_fill_year_shift.R
 # Year-shifted estimate for the 4 situation 1 gap cases (DECISIONS.md D96), using the
 # D94 method, which was ADDED AFTER SEEING THE MAIN STAGE 2 RESULTS. A comparison only:
-# the official gap estimates (D90, results/gap_fill/gap_fill.csv) are unchanged.
+# the primary gap estimates (D90, results/gap_fill/gap_fill.csv) are unchanged.
 #
 #   estimate = mean of the station's usable model rows
 #              + (year effect of the gap year - mean year effect of those rows' years)
@@ -38,14 +38,14 @@ out <- gap |>
     year_shift_estimate = station_years_estimate + year_adjustment) |>
   ungroup() |>
   mutate(
-    official_estimate = estimate,
-    rail_contribution_official   = rail_contribution,
+    primary_estimate = estimate,
+    rail_contribution_primary   = rail_contribution,
     rail_contribution_year_shift = instation_no2_mean - year_shift_estimate,
     interval = "none: the year-shift method has no prediction interval") |>
-  select(station_code, station_name, year, model_years, official_estimate,
+  select(station_code, station_name, year, model_years, primary_estimate,
          station_years_estimate, year_adjustment, year_shift_estimate,
-         instation_no2_mean, rail_contribution_official, rail_contribution_year_shift, interval)
-stopifnot(isTRUE(all.equal(out$official_estimate, out$station_years_estimate)))
+         instation_no2_mean, rail_contribution_primary, rail_contribution_year_shift, interval)
+stopifnot(isTRUE(all.equal(out$primary_estimate, out$station_years_estimate)))
 write_csv(out, file.path(OUT, "year_shift_situation1.csv"))
 print(as.data.frame(out |> select(-interval, -station_name)))
 message("Wrote ", OUT, "/year_shift_situation1.csv and year_effects_all_rows.csv")
